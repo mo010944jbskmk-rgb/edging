@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إمبراطورية زوفان | نظام الهدايا الملكي 👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:ital,wght@1,700&display=swap" rel="stylesheet">
+    <style>
+        /* إعدادات الألوان المتطورة */
+        :root {
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.5);
+            --bg-dark: #050505;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --red: #ff4d6d;
+            --cyan: #00d4ff;
+            --whatsapp: #25d366;
+        }
+
+        * { box-sizing: border-box; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 90%, rgba(255, 77, 109, 0.05) 0%, transparent 50%);
+            color: #fff; font-family: 'Cairo', sans-serif;
+            overflow-x: hidden; min-height: 100vh;
+        }
+
+        /* شاشة التحميل (لزيادة هيبة الموقع) */
+        #loading-screen {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .loader {
+            width: 80px; height: 80px; border: 5px solid #1a1a1a;
+            border-top: 5px solid var(--gold); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* الحاويات الرئيسية */
+        .main-wrapper { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .section { display: none; animation: slideUp 0.6s forwards; }
+        .section.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* العناصر الجمالية */
+        h1, h2 { font-family: 'Amiri', serif; color: var(--gold); text-shadow: 0 0 20px var(--gold-glow); }
+        
+        .glass-card {
+            background: var(--card-bg); border: 1px solid rgba(212, 175, 55, 0.1);
+            border-radius: 30px; padding: 40px; backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5); margin-bottom: 30px;
+        }
+
+        /* المدخلات والأزرار */
+        input[type="text"], input[type="password"] {
+            background: rgba(255,255,255,0.05); border: 2px solid var(--gold);
+            border-radius: 15px; color: #fff; padding: 18px; width: 100%;
+            max-width: 450px; font-size: 1.2rem; text-align: center; margin: 20px 0;
+            outline: none; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .gold-btn {
+            background: linear-gradient(45deg, var(--gold), #f1d592);
+            color: #000; border: none; padding: 18px 50px; border-radius: 50px;
+            font-weight: 900; font-size: 1.3rem; cursor: pointer;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3); margin: 10px;
+        }
+        .gold-btn:hover { transform: scale(1.05) translateY(-5px); box-shadow: 0 15px 40px var(--gold-glow); }
+
+        /* خيارات الهدايا */
+        .gift-option {
+            background: rgba(255,255,255,0.02); border: 1px dashed var(--gold);
+            padding: 25px; border-radius: 20px; margin: 15px 0; cursor: pointer;
+            font-weight: 700; font-size: 1.2rem; position: relative; overflow: hidden;
+        }
+        .gift-option:hover { background: rgba(212, 175, 55, 0.1); border-style: solid; }
+
+        /* شاشة الفوز */
+        .win-banner {
+            width: 100%; max-width: 400px; border-radius: 25px;
+            border: 4px solid var(--gold); margin: 20px 0; 
+            box-shadow: 0 0 50px var(--gold-glow); cursor: pointer;
+        }
+
+        /* لوحة المطور وعجلة الحظ */
+        #dev-trigger { position: fixed; top: 15px; left: 15px; opacity: 0.2; cursor: pointer; z-index: 5000; }
+        
+        .wheel-area { position: relative; width: 350px; height: 350px; margin: 40px auto; }
+        #canvas-wheel { width: 100%; height: 100%; border-radius: 50%; border: 10px solid var(--gold); box-shadow: 0 0 30px var(--gold-glow); }
+        .wheel-pointer {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent;
+            border-top: 40px solid var(--red); z-index: 100;
+        }
+
+        footer { text-align: center; padding: 40px; color: #444; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <h2 style="letter-spacing: 5px;">ZAUFAN EMPIRE</h2>
+    </div>
+
+    <div id="dev-trigger" onclick="accessDev()">حساب المطور 🔐</div>
+
+    <div class="main-wrapper">
+        
+        <div id="sec-intro" class="section active">
+            <div class="glass-card">
+                <h1>مرحباً بك في عرش الهدايا 👑</h1>
+                <p style="font-size: 1.3rem; color: #ccc;">لقد وصلت إلى مخزن جوائز إمبراطورية زوفان. هل تمتلك الذكاء الكافي لفتح الصندوق؟</p>
+                <div style="text-align: right; margin: 30px 0; background: rgba(212,175,55,0.05); padding: 20px; border-radius: 15px;">
+                    <b style="color: var(--gold);">ماذا ينتظرك؟</b>
+                    <ul style="list-style: '⚔️ '; line-height: 2;">
+                        <li>ملفات بوت واتساب كاملة</li>
+                        <li>منصة تشغيل بوتات دائمة</li>
+                        <li>منصة تجميع نقاط سهلة</li>
+                        <li>كروت شحن فودافون (للنخبة)</li>
+                    </ul>
+                </div>
+                <button class="gold-btn" onclick="goToQuiz()">ابدأ الملحمة ⚔️</button>
+            </div>
+        </div>
+
+        <div id="sec-quiz" class="section">
+            <div class="glass-card">
+                <div id="quiz-progress" style="color: var(--gold); font-weight: 900; margin-bottom: 10px;"></div>
+                <h2 id="quiz-question" style="min-height: 100px;"></h2>
+                <input type="text" id="quiz-input" placeholder="اكتب إجابتك هنا...">
+                <br>
+                <button class="gold-btn" onclick="processQuiz()">تأكيد الإجابة ✅</button>
+            </div>
+        </div>
+
+        <div id="sec-choice" class="section">
+            <div class="glass-card">
+                <h2>لقد أثبتّ جدارتك! 🏆</h2>
+                <p>اختر الهدية التي ترغب في الحصول عليها:</p>
+                <div class="gift-option" onclick="selectPrize('ملفات بوت واتساب كاملة')">📦 ملفات بوت واتساب كاملة</div>
+                <div class="gift-option" onclick="selectPrize('منصة تشغيل دائمة')">🚀 منصة تشغيل بوتات دائمة</div>
+                <div class="gift-option" onclick="selectPrize('منصة تجميع نقاط')">💎 منصة تجميع نقاط سهلة</div>
+                <div class="gift-option" onclick="selectPrize('كرت شحن فودافون')" style="border-color: var(--red); color: var(--red);">🧧 كرت شحن فودافون (صعب جداً)</div>
+            </div>
+        </div>
+
+        <div id="sec-final" class="section">
+            <div class="glass-card">
+                <h2 style="color: var(--red);">التحدي القاتل 🛡️</h2>
+                <p id="final-desc" style="font-size: 1.4rem;"></p>
+                <input type="text" id="final-input" placeholder="اللغز الأخير...">
+                <br>
+                <button class="gold-btn" onclick="processFinal()">تحقق من الأحقية 🎁</button>
+            </div>
+        </div>
+
+        <div id="sec-win" class="section">
+            <div class="glass-card">
+                <h1 style="font-size: 3rem;">مبروك الفوز! 🎉</h1>
+                <p style="font-size: 1.2rem;">لقد حصلت على: <b id="win-prize-display" style="color: var(--gold);"></b></p>
+                <div style="background: #fff; color: #000; padding: 15px; border-radius: 10px; margin: 20px 0; font-weight: 900;">
+                    CODE: <span id="auth-code"></span>
+                </div>
+                <p style="color: var(--red); font-weight: 900;">⚠️ قم بأخذ لقطة شاشة (Screenshot) فوراً وارسلها للمطور!</p>
+                
+                <a href="https://wa.me/201094450726" target="_blank" style="text-decoration: none;">
+                    <img src="https://ucarecdn.com/e09f4d62-3510-4cc8-b9b7-7cd53442be12/Zaufan_1769778898682.jpg" class="win-banner">
+                    <div style="color: var(--whatsapp); font-weight: 900; font-size: 1.2rem;">اضغط هنا لإرسال الصورة للمطور 💬</div>
+                </a>
+            </div>
+        </div>
+
+        <div id="sec-dev" class="section">
+            <div class="glass-card">
+                <h2>إدارة الإمبراطورية ⚙️</h2>
+                <div style="text-align: right;">
+                    <label>قائمة الأسماء (افصل بفاصلة):</label>
+                    <input type="text" id="dev-names" placeholder="أحمد, محمد, سارة..." oninput="updateWheel()">
+                    <br>
+                    <label>الاسم المبرمج للفوز (السر):</label>
+                    <input type="text" id="dev-secret" placeholder="اكتب الاسم هنا">
+                </div>
+
+                <div class="wheel-area">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="canvas-wheel"></canvas>
+                </div>
+
+                <button class="gold-btn" onclick="spinWheel()">لف العجلة 🎡</button>
+                <button class="gold-btn" style="background: #222; color: #fff;" onclick="location.reload()">خروج آمن</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 إمبراطورية زوفان | نظام الجوائز المطور بواسطة أحمد
+    </footer>
+
+    <script>
+        // داتا الأسئلة
+        const riddles = [
+            { q: "ما هو الشيء الذي يوجد في وسط باريس؟", a: "الياء" },
+            { q: "كلمة تتكون من 7 حروف ولكنها تجمع كل الحروف؟", a: "أبجدية" },
+            { q: "شيء كلما أخذت منه كبر، فما هو؟", a: "الحفرة" },
+            { q: "ما هو الشيء الذي يقرأ ولا يكتب؟", a: "القارئ" },
+            { q: "له مدن بلا بيوت، وجبال بلا شجر، وبحار بلا سمك؟", a: "الخريطة" },
+            { q: "شيء تذبحه وتبكي عليه؟", a: "البصل" },
+            { q: "يمشي بلا أرجل ويبكي بلا عيون؟", a: "السحاب" }
+        ];
+
+        let currentIdx = 0;
+        let selectedPrize = "";
+
+        // تشغيل التحميل
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 1500);
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function goToQuiz() { showSection('sec-quiz'); nextRiddle(); }
+
+        function nextRiddle() {
+            if (currentIdx < riddles.length) {
+                document.getElementById('quiz-progress').innerText = `المرحلة ${currentIdx + 1} من ${riddles.length}`;
+                document.getElementById('quiz-question').innerText = riddles[currentIdx].q;
+                document.getElementById('quiz-input').value = "";
+            } else {
+                showSection('sec-choice');
+            }
+        }
+
+        function processQuiz() {
+            const userAns = document.getElementById('quiz-input').value.trim();
+            if (userAns === riddles[currentIdx].a) {
+                currentIdx++;
+                nextRiddle();
+            } else {
+                alert("إجابة خاطئة! فكر مجدداً يا بطل.");
+            }
+        }
+
+        function selectPrize(type) {
+            selectedPrize = type;
+            showSection('sec-final');
+            const desc = document.getElementById('final-desc');
+            
+            // التفريق الجوهري بين كرت الشحن وبقية الهدايا
+            if (type === 'كرت شحن فودافون') {
+                desc.innerHTML = "سؤال كرت الشحن الحصري:<br><b>كم عمر قلب ❤️ أحمد؟</b>";
+            } else {
+                desc.innerHTML = "سؤال الهدية التقني:<br><b>ما هو الشيء الذي يحوي مفاتيح كثيرة ولكنه لا يفتح أي باب؟</b>";
+            }
+        }
+
+        function processFinal() {
+            const ans = document.getElementById('final-input').value.trim();
+            let correct = false;
+
+            if (selectedPrize === 'كرت شحن فودافون') {
+                if (ans === "2008/9/21") correct = true;
+            } else {
+                // إجابة الهدايا الأخرى هي "البيانو"
+                if (ans === "البيانو" || ans === "بيانو") correct = true;
+            }
+
+            if (correct) {
+                document.getElementById('win-prize-display').innerText = selectedPrize;
+                document.getElementById('auth-code').innerText = "ZFN-" + Math.floor(100000 + Math.random() * 900000);
+                showSection('sec-win');
+            } else {
+                alert("للأسف، الإجابة غير صحيحة. حاول مرة أخرى!");
+            }
+        }
+
+        // لوحة المطور والعجلة
+        function accessDev() {
+            const pass = prompt("أدخل كلمة السر الملكية:");
+            if (pass === "16سنه") {
+                showSection('sec-dev');
+                updateWheel();
+            } else {
+                alert("غير مسموح لك بالدخول!");
+            }
+        }
+
+        let segments = [];
+        function updateWheel() {
+            const canvas = document.getElementById('canvas-wheel');
+            const ctx = canvas.getContext('2d');
+            const namesInput = document.getElementById('dev-names').value;
+            segments = namesInput.split(',').map(n => n.trim()).filter(n => n !== "");
+            
+            if (segments.length === 0) segments = ["أضف أسماء"];
+
+            ctx.clearRect(0,0,350,350);
+            const arc = (2 * Math.PI) / segments.length;
+
+            segments.forEach((name, i) => {
+                ctx.beginPath();
+                ctx.fillStyle = i % 2 === 0 ? "#d4af37" : "#1a1a1a";
+                ctx.moveTo(175, 175);
+                ctx.arc(175, 175, 170, i * arc, (i + 1) * arc);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(175, 175);
+                ctx.rotate(i * arc + arc / 2);
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 14px Cairo";
+                ctx.fillText(name, 80, 5);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            const secret = document.getElementById('dev-secret').value.trim();
+            const canvas = document.getElementById('canvas-wheel');
+            let targetIdx = segments.indexOf(secret);
+            
+            // لو الاسم مش موجود أو الخانة فاضية، اختار عشوائي فعلاً
+            if (targetIdx === -1) {
+                targetIdx = Math.floor(Math.random() * segments.length);
+            }
+
+            const arcDeg = 360 / segments.length;
+            // الحسبة الرياضية للتوقف عند الاسم المطلوب حتماً
+            const stopAt = (360 * 10) - (targetIdx * arcDeg) - (arcDeg / 2);
+            
+            canvas.style.transition = "transform 5s cubic-bezier(0.15, 0, 0.15, 1)";
+            canvas.style.transform = `rotate(${stopAt}deg)`;
+
+            setTimeout(() => {
+                alert("انتهى السحب! الفائز هو: " + segments[targetIdx]);
+                // إعادة تصفير الدوران بدون أن يلاحظ المستخدم
+                canvas.style.transition = "none";
+                canvas.style.transform = `rotate(${stopAt % 360}deg)`;
+            }, 5500);
+        }
+    </script>
+</body>
+</html>
